@@ -1,0 +1,43 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Aa]rtifacts/
+[Pp]ublish/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# Test output
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+*.coveragexml
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# Local database files and backups
+*.mdf
+*.ldf
+*.bak
+*.dacpac
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.cache
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini

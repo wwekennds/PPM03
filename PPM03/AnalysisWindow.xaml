@@ -1,0 +1,140 @@
+<Window x:Class="PPM03.AnalysisWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Метеоанализ"
+        Width="1440"
+        Height="900"
+        MinWidth="1000"
+        MinHeight="650"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F5F8">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="#54208F" Height="58">
+            <Grid Margin="24,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="МЕТЕОКОНТРОЛЬ"
+                               Foreground="White"
+                               FontSize="17"
+                               FontWeight="Bold" />
+                    <TextBlock Text="  /  Метеоанализ"
+                               Foreground="#E8DFF4"
+                               FontSize="15"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="Архив"
+                            Padding="12,7"
+                            Margin="0,0,18,0"
+                            Background="#7042A8"
+                            Click="OpenArchiveButton_Click" />
+                    <TextBlock x:Name="UserText"
+                               VerticalAlignment="Center"
+                               Foreground="White" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                <TextBlock Text="Метеоанализ"
+                           FontSize="27"
+                           FontWeight="SemiBold"
+                           Foreground="#282332" />
+                <TextBlock Text="Графики изменения числовых атрибутов измерений"
+                           Margin="0,4,0,0"
+                           FontSize="13"
+                           Foreground="#716B79" />
+            </StackPanel>
+
+            <Border Grid.Row="1"
+                    Padding="16"
+                    Margin="0,0,0,14"
+                    Background="White"
+                    CornerRadius="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.15*" />
+                            <ColumnDefinition Width="1.6*" />
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                            <TextBlock Text="Агрегация" Margin="0,0,0,6" Foreground="#5B5662" />
+                            <ComboBox x:Name="AggregationComboBox" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                            <TextBlock Text="Узел" Margin="0,0,0,6" Foreground="#5B5662" />
+                            <ComboBox x:Name="NodeComboBox" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                            <TextBlock Text="Дата с" Margin="0,0,0,6" Foreground="#5B5662" />
+                            <DatePicker x:Name="FromDatePicker" Padding="6" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Margin="0,0,12,0">
+                            <TextBlock Text="Дата по" Margin="0,0,0,6" Foreground="#5B5662" />
+                            <DatePicker x:Name="ToDatePicker" Padding="6" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4" Margin="0,0,12,0">
+                            <TextBlock Text="Дискретность" Margin="0,0,0,6" Foreground="#5B5662" />
+                            <ComboBox x:Name="IntervalComboBox" />
+                        </StackPanel>
+                        <Button Grid.Column="5"
+                                Content="Построить"
+                                VerticalAlignment="Bottom"
+                                Margin="0,0,8,0"
+                                Click="BuildChartsButton_Click" />
+                        <Button Grid.Column="6"
+                                Content="Сбросить"
+                                VerticalAlignment="Bottom"
+                                Background="#EEEAF2"
+                                Foreground="#4F4659"
+                                Click="ResetFiltersButton_Click" />
+                    </Grid>
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="Показатели"
+                                   Margin="0,4,16,0"
+                                   Foreground="#5B5662"
+                                   FontWeight="SemiBold" />
+                        <ScrollViewer Grid.Column="1"
+                                      MaxHeight="76"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <WrapPanel x:Name="AttributesPanel" />
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="ChartsPanel" />
+            </ScrollViewer>
+
+            <TextBlock x:Name="ResultText"
+                       Grid.Row="3"
+                       Margin="2,10,2,0"
+                       VerticalAlignment="Center"
+                       Foreground="#625B69" />
+        </Grid>
+    </DockPanel>
+</Window>
