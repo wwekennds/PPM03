@@ -123,12 +123,17 @@ public partial class ArchiveWindow : Window
         }).ToArray();
 
         var table = new DataTable();
+        table.Locale = CultureInfo.CurrentCulture;
         table.Columns.Add("Узел", typeof(string));
         table.Columns.Add("Подтип оборудования", typeof(string));
-        table.Columns.Add("Дата измерения", typeof(string));
+        table.Columns.Add("Дата измерения", typeof(DateTime));
+        var attributeTypes = attributes.ToDictionary(
+            attribute => attribute,
+            attribute => GetAttributeColumnType(attribute, _records),
+            StringComparer.Ordinal);
         foreach (var attribute in attributes)
         {
-            table.Columns.Add(attribute, typeof(string));
+            table.Columns.Add(attribute, attributeTypes[attribute]);
         }
 
         foreach (var record in _records)
@@ -137,13 +142,20 @@ public partial class ArchiveWindow : Window
             var row = table.NewRow();
             row["Узел"] = record.Node;
             row["Подтип оборудования"] = record.EquipmentSubtype;
-            row["Дата измерения"] = record.MeasuredAt.ToString("dd.MM.yyyy HH:mm", CultureInfo.CurrentCulture);
+            row["Дата измерения"] = record.MeasuredAt.LocalDateTime;
 
             foreach (var attribute in attributes)
             {
-                row[attribute] = document.RootElement.TryGetProperty(attribute, out var value)
-                    ? FormatJsonValue(value)
-                    : string.Empty;
+                if (!document.RootElement.TryGetProperty(attribute, out var value)
+                    || value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
+                {
+                    row[attribute] = DBNull.Value;
+                    continue;
+                }
+
+                row[attribute] = attributeTypes[attribute] == typeof(double)
+                    ? value.GetDouble()
+                    : FormatJsonValue(value);
             }
 
             table.Rows.Add(row);
@@ -156,10 +168,19 @@ public partial class ArchiveWindow : Window
             {
                 Header = option.Name,
                 Binding = new Binding($"[{option.Name}]"),
+                SortMemberPath = option.Name,
                 MinWidth = FixedColumns.Contains(option.Name) ? 140 : 120,
                 Width = DataGridLength.Auto,
                 Visibility = option.IsVisible ? Visibility.Visible : Visibility.Collapsed
             };
+            if (option.Name == "Дата измерения")
+            {
+                column.Binding = new Binding($"[{option.Name}]")
+                {
+                    StringFormat = "dd.MM.yyyy HH:mm"
+                };
+            }
+
             MeasurementsGrid.Columns.Add(column);
         }
 
@@ -204,6 +225,28 @@ public partial class ArchiveWindow : Window
         }
 
         return names.ToArray();
+    }
+
+    private static Type GetAttributeColumnType(string attribute, IEnumerable<MeasurementRecord> records)
+    {
+        var hasValue = false;
+        foreach (var record in records)
+        {
+            using var document = JsonDocument.Parse(record.AttributesJson);
+            if (!document.RootElement.TryGetProperty(attribute, out var value)
+                || value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
+            {
+                continue;
+            }
+
+            hasValue = true;
+            if (value.ValueKind != JsonValueKind.Number)
+            {
+                return typeof(string);
+            }
+        }
+
+        return hasValue ? typeof(double) : typeof(string);
     }
 
     private static string FormatJsonValue(JsonElement value)
